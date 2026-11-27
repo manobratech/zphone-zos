@@ -665,12 +665,15 @@ function fit(){
   const frame=$("#fit");
   frame.style.width=baseWidth+"px";
   frame.style.height=baseHeight+"px";
-  frame.style.transform="scale("+scale+")";
+  frame.style.transform="none";
+  frame.style.zoom=String(scale);
   frame.style.transformOrigin="top left";
   const wrap=$("#wrap");
   wrap.style.width=(baseWidth*scale)+"px";
   wrap.style.height=(baseHeight*scale)+"px";
   wrap.style.flex="none";
+  wrap.style.alignItems="flex-start";
+  wrap.style.justifyContent="center";
 }
 addEventListener("resize",fit);
 addEventListener("orientationchange",()=>requestAnimationFrame(fit));

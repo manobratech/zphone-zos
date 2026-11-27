@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>zPhone — zOS</title>
+<style>
+:root{--bg:#e6e9ee;--fg:#1b1e23;--mut:#586070;--card:#fff;--line:#c9cfd9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151a;--fg:#eceff3;--mut:#98a2b3;--card:#1d222a;--line:#2d3440}}
+:root[data-theme="dark"]{--bg:#12151a;--fg:#eceff3;--mut:#98a2b3;--card:#1d222a;--line:#2d3440}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px 12px 18px;overflow-x:hidden}
+#fit{width:320px;height:660px;transform-origin:top center}
+#wrap{display:flex;justify-content:center;width:100%}
+.phone{position:relative;width:320px;height:660px;border-radius:52px;background:linear-gradient(145deg,#ffffff,#f3f3f6 50%,#ffffff);box-shadow:inset 0 0 0 3px #dfe0e5,inset 0 0 0 5px #ffffff,0 24px 50px rgba(0,0,0,.35)}
+.sb{position:absolute;background:linear-gradient(90deg,#d5d7dd,#f5f5f8);border-radius:2px;cursor:pointer;border:0;padding:0}
+.sb:focus-visible,.hb:focus-visible,.ic:focus-visible,.ctl button:focus-visible,.pm button:focus-visible{outline:3px solid #3b9dff;outline-offset:2px}
+#mute{left:-4px;top:104px;width:5px;height:22px}
+#vup{left:-4px;top:152px;width:5px;height:40px}
+#vdn{left:-4px;top:202px;width:5px;height:40px}
+#pwr{right:-4px;top:150px;width:5px;height:62px}
+.spk{position:absolute;top:30px;left:50%;width:54px;height:6px;margin-left:-27px;border-radius:4px;background:#d0d2d8;box-shadow:inset 0 1px 2px #a8aab2}
+.cam{position:absolute;top:28px;left:104px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a3a5c,#05060a 60%);box-shadow:0 0 0 2px #e3e5ea}
+.hb{position:absolute;bottom:11px;left:50%;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:#fbfbfc;border:2px solid #d3d5db;padding:0;cursor:pointer}
+.hb:active{background:#e4e5e9}
+.screen{position:absolute;left:12px;top:67px;width:296px;height:526px;background:#000;overflow:hidden;border-radius:3px;color:#fff;user-select:none;box-shadow:0 0 0 6px #0b0b0d}
+.layer{position:absolute;inset:0}
+#home{background:linear-gradient(165deg,#3f8cff 0%,#7a4bd8 55%,#e2509a 100%)}
+.stat{position:absolute;top:0;left:0;right:0;height:20px;display:flex;justify-content:space-between;align-items:center;padding:0 7px;font-size:11px;font-weight:600;z-index:3}
+.grid{position:absolute;top:30px;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);row-gap:13px;padding:0 6px}
+.ic{background:none;border:0;color:#fff;font:inherit;text-align:center;cursor:pointer;padding:0}
+.ic i{display:block;width:54px;height:54px;border-radius:13px;margin:0 auto 3px;font-style:normal;font-size:27px;line-height:54px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.ic span{font-size:10px;text-shadow:0 1px 2px rgba(0,0,0,.55);display:block}
+.ic:active i{filter:brightness(.7)}
+.dots{position:absolute;bottom:82px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:5px;opacity:.85}
+.dock{position:absolute;left:6px;right:6px;bottom:6px;height:70px;border-radius:20px;background:rgba(255,255,255,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;grid-template-columns:repeat(4,1fr);align-items:center}
+#app{background:#f2f2f7;color:#111;display:none;flex-direction:column}
+#app .stat{color:#111}
+#app header{margin-top:22px;padding:12px 16px 6px}
+#app h2{margin:0;font-size:24px}
+#app p{margin:10px 16px;font-size:13px;line-height:1.45;color:#444}
+#app .tip{margin-top:auto;margin-bottom:14px;text-align:center;font-size:11px;color:#777}
+#off{background:#000;display:none}
+#boot{background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#boot b{font-size:21px;font-weight:600;letter-spacing:.3px}
+.bar{width:110px;height:3px;border-radius:2px;background:#333;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff}
+.pm{display:none;background:rgba(0,0,0,.72);flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pm h3{margin:0 0 6px;font-weight:500;font-size:16px}
+.pm button{width:210px;padding:12px;border-radius:12px;border:0;font:inherit;font-size:15px;cursor:pointer;background:#fff;color:#111}
+.pm .red{background:#ff453a;color:#fff}
+#hud{position:absolute;top:26px;left:50%;transform:translateX(-50%);background:rgba(30,30,32,.9);padding:6px 12px;border-radius:14px;font-size:12px;display:none;z-index:6;white-space:nowrap}
+.note{max-width:420px;text-align:center;font-size:13px;line-height:1.5;color:var(--mut)}
+.note strong{color:var(--fg)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ctl button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+#extra{padding:0 16px}
+.ic i{border-radius:12px;overflow:hidden}
+.ic i svg{display:block}
+.dock .ic span{display:none}
+.grp{background:#fff;border-radius:11px;overflow:hidden;margin:0 0 14px}
+.grp .row{border-radius:0}
+.row:last-child{border-bottom:0}
+.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.row.fr{cursor:pointer}
+.th{width:26px;height:26px;border-radius:5px;object-fit:cover;vertical-align:middle;margin-right:8px}
+.lb{font-size:12px;color:#6b6b73;margin:2px 4px 6px}
+.sw{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.swb{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9c9ce;cursor:pointer;padding:0}
+.b2.g{background:#e5e5ea;color:#1d8cff;margin-top:0}
+.row{display:flex;justify-content:space-between;padding:11px 12px;background:#fff;border-bottom:1px solid #e3e3e8;font-size:14px;color:#111}
+.row b{font-weight:500;color:#6b6b73}
+.b2{margin:14px 0;width:100%;padding:11px;border:0;border-radius:11px;background:#1d8cff;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+#extra p{margin:6px 0;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Navegador Brave ===== */
+#brave{background:#1a1c22;display:none;flex-direction:column;color:#e8eaef;position:absolute;inset:0;z-index:4;overflow:hidden}
+#brave .stat{color:#e8eaef}
+.bv-top{padding:22px 8px 0;display:flex;flex-direction:column;gap:6px}
+.bv-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.bv-tabs::-webkit-scrollbar{display:none}
+.bv-tab{flex:0 0 auto;max-width:120px;background:#2a2d36;border:0;color:#cfd3da;font:inherit;font-size:11px;padding:6px 8px;border-radius:8px 8px 0 0;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bv-tab.active{background:#3b3f4a;color:#fff}
+.bv-tab .x{opacity:.6;font-size:11px}
+.bv-tab .x:hover{opacity:1;color:#ff6b6b}
+.bv-bar{display:flex;align-items:center;gap:6px;background:#2a2d36;border-radius:10px;padding:6px 8px;margin-top:2px}
+.bv-bar button{background:none;border:0;color:#cfd3da;font-size:15px;cursor:pointer;padding:2px 4px;border-radius:6px}
+.bv-bar button:disabled{opacity:.3;cursor:default}
+.bv-bar button:active{background:#3b3f4a}
+.bv-url{flex:1;background:#1a1c22;border:1px solid #3b3f4a;border-radius:8px;color:#e8eaef;font:inherit;font-size:12px;padding:6px 8px;min-width:0;outline:none}
+.bv-url:focus{border-color:#fb542b}
+.bv-shields{display:flex;align-items:center;gap:4px;font-size:11px;color:#fb542b;cursor:pointer;background:#2a2d36;padding:4px 8px;border-radius:8px;border:1px solid transparent}
+.bv-shields.on{border-color:#fb542b;background:#3a2320}
+.bv-frame-wrap{flex:1;position:relative;background:#fff;margin:0 0 0 0;overflow:hidden}
+.bv-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.bv-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:#1a1c22;color:#cfd3da;font-size:12px;line-height:1.5}
+.bv-msg a{color:#fb542b;text-decoration:none;font-weight:600}
+.bv-toolbar{display:flex;justify-content:space-around;align-items:center;background:#2a2d36;padding:6px 4px;border-top:1px solid #3b3f4a}
+.bv-toolbar button{background:none;border:0;color:#cfd3da;font-size:16px;cursor:pointer;padding:6px 10px;border-radius:8px}
+.bv-toolbar button:active{background:#3b3f4a}
+.bv-toolbar .bv-count{font-size:11px;color:#8b9099}
+
+/* ===== zOS: central de controle, páginas, mídia e orientação ===== */
+#home{touch-action:pan-y}
+#home .grid{transition:opacity .12s ease}
+.home-pages{position:absolute;inset:30px 0 0;overflow:hidden}
+.home-page{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:74px;align-content:start;row-gap:5px;padding:0 6px;transition:transform .14s ease}
+.home-page.page-hidden{display:none}
+#home .grid{display:none}
+#pageDots{position:absolute;bottom:82px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:5px;opacity:.9}
+.ic.dragging{opacity:.35}
+.ic.drop-target{outline:1px dashed rgba(255,255,255,.8);border-radius:12px}
+#cc{display:none;position:absolute;inset:0;z-index:8;background:rgba(22,25,32,.97);color:#fff;padding:32px 14px 14px;flex-direction:column;gap:12px}
+.cc-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#c9ced8}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cc-tile{background:#303541;border-radius:13px;padding:12px;min-height:64px;font-size:12px}
+.cc-tile strong{display:block;font-size:14px;margin-top:5px}
+.cc-wide{background:#303541;border-radius:13px;padding:12px;font-size:12px}
+.cc-media{display:flex;align-items:center;gap:10px}
+.cc-art{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#fc3d69,#6c5ce7);display:grid;place-items:center;font-size:20px}
+.cc-media-info{min-width:0;flex:1}
+.cc-media-info strong,.cc-media-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-media-info span{font-size:11px;color:#bbc1cc;margin-top:3px}
+.cc-actions{display:flex;gap:12px;align-items:center}
+.cc-actions button{border:0;border-radius:50%;width:34px;height:34px;background:#4a5261;color:#fff;font-size:16px}
+.cc-close{margin-top:auto;border:0;background:#fff;color:#111;border-radius:18px;padding:9px;font:inherit}
+#mediaPlayer{position:absolute;inset:0;z-index:7;background:#000;display:none;flex-direction:column;color:#fff}
+#mediaPlayer video{width:100%;height:100%;object-fit:contain;background:#000}
+.camera-box{background:#111;border-radius:14px;overflow:hidden;margin:8px 0}
+.camera-box video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;background:#000}
+.camera-controls{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px}
+.camera-controls button{border:0;border-radius:22px;padding:11px 16px;background:#fff;color:#111;font-weight:700}
+.volume-control{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;background:#303541;border-radius:12px;color:#fff}
+.volume-control input{flex:1;min-width:0}
+#mediaPlayer .player-close{position:absolute;top:27px;right:12px;z-index:2;border:0;border-radius:18px;background:#222c;color:#fff;padding:7px 11px}
+.media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-height:300px;overflow:auto}
+.media-thumb{position:relative;aspect-ratio:1;background:#d9dce2;border:0;padding:0;overflow:hidden;border-radius:7px}
+.media-thumb img,.media-thumb video{width:100%;height:100%;object-fit:cover}
+.media-thumb span{position:absolute;right:4px;bottom:3px;background:#0009;color:#fff;border-radius:4px;padding:2px 4px;font-size:10px}
+.media-actions{display:flex;gap:6px}
+.media-actions .b2{margin:7px 0;flex:1;font-size:12px;padding:9px 5px}
+.file-actions{display:flex;gap:6px;margin:7px 0}
+.file-actions button{flex:1}
+#extra .row.fr{cursor:pointer}
+#extra .row.fr.selected{background:#e5f1ff}
+#app .tip{padding:0 8px}
+#brave.landscape-browser{background:#14161b}
+.phone.is-landscape{transform:translate(170px,-170px) rotate(90deg);transform-origin:center center}
+#brave.landscape-browser .bv-frame-wrap{min-height:0}
+@media(prefers-reduced-motion:reduce){.home-page,#home .grid{transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="wrap"><div id="fit">
+<div class="phone">
+  <button class="sb" id="mute" aria-label="Alternar silencioso"></button>
+  <button class="sb" id="vup" aria-label="Aumentar volume"></button>
+  <button class="sb" id="vdn" aria-label="Diminuir volume"></button>
+  <button class="sb" id="pwr" aria-label="Botão lateral: ligar ou desligar"></button>
+  <div class="cam"></div><div class="spk"></div>
+  <div class="screen">
+    <div id="home" class="layer">
+      <div class="stat"><span class="net">Online</span><span id="clk">9:41</span><span>100% ▮</span></div>
+      <div class="grid" id="grid" style="display:none"></div><div class="home-pages" id="homePages"></div>
+      <div id="pageDots">● ○</div>
+      <div class="dock" id="dock"></div>
+    </div>
+    <div id="app" class="layer">
+      <div class="stat"><span class="net">Online</span><span class="c2">9:41</span><span>100% ▮</span></div>
+      <header><h2 id="at"></h2></header>
+      <p>Este app não existe nesta maquete. Ela só mostra a aparência de um iPhone 7 e não executa iOS nem IPAs.</p>
+      <div id="extra"></div>
+      <div class="tip">Toque no botão Home (ou pressione Esc) para voltar</div>
+    </div>
+    <div id="brave" class="layer">
+      <div class="stat"><span class="net">Online</span><span class="c2">9:41</span><span>100% ▮</span></div>
+      <div class="bv-top">
+        <div class="bv-tabs" id="bvTabs"></div>
+        <div class="bv-bar">
+          <button id="bvBack" title="Voltar" aria-label="Voltar">‹</button>
+          <button id="bvFwd" title="Avançar" aria-label="Avançar">›</button>
+          <button id="bvReload" title="Atualizar" aria-label="Atualizar">⟳</button>
+          <input class="bv-url" id="bvUrl" placeholder="Digite um site ou busca" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="bv-shields on" id="bvShields" title="Brave Shields">🦁</div>
+        </div>
+      </div>
+      <div class="bv-frame-wrap" id="bvFrameWrap"></div>
+      <div class="bv-toolbar">
+        <button id="bvHome" title="Início">⌂</button>
+        <button id="bvNew" title="Nova aba">＋</button>
+        <button id="bvTabsBtn" title="Abas">▤<span class="bv-count" id="bvCount"></span></button>
+        <button id="bvClose" title="Fechar">✕</button>
+      </div>
+    </div>
+    <div id="cc" class="layer" aria-label="Central de Controle">
+      <div class="cc-head"><span id="ccDate">zOS • Central de Controle</span><span id="ccClock">9:41</span></div>
+      <div class="cc-grid">
+        <div class="cc-tile">◉ Wi-Fi<strong id="ccWifi">Conectado</strong><span id="ccNetDetail">Estado da conexão</span></div>
+        <div class="cc-tile">◌ Rede<strong id="ccNetwork">Online</strong><span id="ccNetworkType">Conexão do aparelho</span></div>
+        <div class="cc-tile">🔊 Som<strong id="ccVolume">38%</strong><span id="ccSilent">Modo silencioso: não</span><input id="ccVolSlider" aria-label="Volume do zOS" type="range" min="0" max="100" value="38" style="width:100%;margin-top:9px"></div>
+        <div class="cc-tile">🔋 Bateria<strong>100%</strong><span>Indicador demonstrativo</span></div>
+        <button class="cc-tile" id="ccRotation" style="text-align:left;color:white;border:0;font:inherit;cursor:pointer">↻ Rotação<strong id="ccRotationState">Bloqueada</strong><span>Toque para permitir tela horizontal</span></button>
+      </div>
+      <div class="cc-wide">
+        <div class="cc-media">
+          <div class="cc-art">♫</div>
+          <div class="cc-media-info"><strong id="ccTrack">Nenhuma música selecionada</strong><span id="ccArtist">Abra Música ou Arquivos</span></div>
+          <div class="cc-actions"><button id="ccPlay" aria-label="Reproduzir ou pausar">▶</button></div>
+        </div>
+      </div>
+      <button class="cc-close" id="ccClose">Fechar</button>
+    </div>
+    <div id="mediaPlayer" class="layer"><button class="player-close" id="playerClose">Concluir ✕</button><video id="galleryVideo" controls playsinline></video></div>
+    <div id="off" class="layer"></div>
+    <div id="boot" class="layer"><b>zOS</b><div class="bar"><i id="bp"></i></div></div>
+    <div id="pm" class="layer pm">
+      <h3>Botão lateral</h3>
+      <button class="red" id="bOff">Desligar</button>
+      <button id="bRe">Reiniciar</button>
+      <button id="bCa">Cancelar</button>
+    </div>
+    <div id="hud"></div>
+  </div>
+  <button class="hb" id="home-btn" aria-label="Botão Home"></button>
+</div>
+</div></div>
+
+<div class="ctl">
+  <button id="cHome">Botão Home</button>
+  <button id="cPwr">Botão lateral</button>
+</div>
+<p class="note"><strong>Maquete visual.</strong> Esta página imita a aparência do iPhone 7 e abre sites reais no navegador Brave embutido. Abra o arquivo no Brave verdadeiro para que o Brave Shields bloqueie anúncios. Atalhos: Esc = Home, P = botão lateral, ↑ ↓ = volume.</p>
+
+<script>
+const $=s=>document.querySelector(s);
+const apps=[["Mensagens","💬","#34c759"],["Calendário","📅","#fff"],["Fotos","🖼️","#fff"],["Câmera","📷","#8e8e93"],["Clima","⛅","#4aa8ff"],["Relógio","🕘","#111"],["Mapas","🗺️","#5ac8a8"],["Vídeos","🎬","#222"],["Notas","📝","#ffd60a"],["Lembretes","✅","#fff"],["Bolsa","📈","#111"],["Livros","📚","#ff9f0a"],["App Store","🅰️","#1d8cff"],["Saúde","❤️","#fff"],["Carteira","💳","#111"],["Ajustes","⚙️","#8e8e93"]];
+const dock=[["Telefone","📞","#34c759"],["Safari","🧭","#1d8cff"],["Mail","✉️","#1d8cff"],["Música","🎵","#ff375f"]];
+const G={
+"Mensagens":["linear-gradient(#6df07f,#16b93a)",'<ellipse cx="27" cy="25" rx="16" ry="12.5" fill="#fff"/><path d="M13 41q6-2 7-8l8 2z" fill="#fff"/>'],
+"Calendário":["#fff",()=>{const d=new Date();return '<text x="27" y="15" font-size="9" text-anchor="middle" fill="#ff3b30" font-weight="600">'+d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","").toUpperCase()+'</text><text x="27" y="43" font-size="27" text-anchor="middle" fill="#111" font-weight="300">'+d.getDate()+'</text>'}],
+"Fotos":["#fff",()=>["#ff9500","#ffcc00","#34c759","#5ac8fa","#007aff","#af52de","#ff2d55","#ff3b30"].map((k,i)=>'<ellipse cx="27" cy="17" rx="5.5" ry="9.5" fill="'+k+'" opacity=".8" transform="rotate('+i*45+' 27 27)"/>').join("")],
+"Câmera":["linear-gradient(#c3c3c8,#7f7f86)",'<rect x="8" y="17" width="38" height="24" rx="5" fill="#222"/><circle cx="27" cy="29" r="9" fill="#5a5a60"/><circle cx="27" cy="29" r="6" fill="#0d0d0f"/><rect x="18" y="12" width="10" height="6" rx="2" fill="#222"/>'],
+"Clima":["linear-gradient(#2d7bf0,#6fc5ff)",'<circle cx="20" cy="20" r="8" fill="#ffd60a"/><circle cx="23" cy="32" r="7" fill="#fff"/><circle cx="33" cy="30" r="8.5" fill="#fff"/><rect x="14" y="33" width="29" height="9" rx="4.5" fill="#fff"/>'],
+"Relógio":["#000",()=>{const d=new Date(),h=d.getHours()%12*30+d.getMinutes()/2,m=d.getMinutes()*6;return '<circle cx="27" cy="27" r="23" fill="#fff"/><path d="M27 7v3M47 27h-3M27 47v-3M7 27h3" stroke="#111" stroke-width="1.6"/><line x1="27" y1="27" x2="27" y2="16" stroke="#111" stroke-width="2.6" stroke-linecap="round" transform="rotate('+h+' 27 27)"/><line x1="27" y1="27" x2="27" y2="11" stroke="#111" stroke-width="1.8" stroke-linecap="round" transform="rotate('+m+' 27 27)"/><circle cx="27" cy="27" r="2" fill="#ff9500"/>'}],
+"Mapas":["#f1ede2",'<path d="M0 40L54 18" stroke="#ffd60a" stroke-width="7"/><path d="M0 12L30 54" stroke="#fff" stroke-width="5"/><path d="M27 10a9 9 0 0 1 9 9c0 8-9 17-9 17s-9-9-9-17a9 9 0 0 1 9-9z" fill="#ff3b30"/><circle cx="27" cy="19" r="3.5" fill="#fff"/>'],
+"Vídeos":["#000",'<text x="27" y="35" font-size="21" text-anchor="middle" fill="#fff" font-weight="600">tv</text>'],
+"Notas":["#fff",'<rect width="54" height="14" fill="#ffd60a"/><path d="M8 26h38M8 34h38M8 42h38" stroke="#d8d8dc"/>'],
+"Lembretes":["#fff",'<circle cx="13" cy="16" r="4" fill="#ff3b30"/><circle cx="13" cy="27" r="4" fill="#ff9500"/><circle cx="13" cy="38" r="4" fill="#34c759"/><path d="M22 16h22M22 27h22M22 38h22" stroke="#d8d8dc" stroke-width="2"/>'],
+"Bolsa":["#000",'<path d="M8 38l10-10 8 6 20-18" stroke="#34c759" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+"Livros":["linear-gradient(#ffa63d,#ff7a00)",'<path d="M11 37V17q8-3 16 2 8-5 16-2v20q-8-3-16 2-8-5-16-2z" fill="#fff"/>'],
+"App Store":["linear-gradient(#27c0ff,#1264ff)",'<path d="M18 39l12-22M36 39L24 17M15 31h24" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>'],
+"Saúde":["#fff",'<path d="M27 41S12 31 12 22a7.5 7.5 0 0 1 15-3 7.5 7.5 0 0 1 15 3c0 9-15 19-15 19z" fill="#ff2d55"/>'],
+"Carteira":["#000",'<rect x="9" y="13" width="36" height="10" rx="3" fill="#ff9500"/><rect x="9" y="19" width="36" height="10" rx="3" fill="#34c759"/><rect x="9" y="25" width="36" height="10" rx="3" fill="#5ac8fa"/><rect x="9" y="30" width="36" height="13" rx="3" fill="#3a3a3c"/>'],
+"Ajustes":["linear-gradient(#c8c8cd,#86868c)",'<path d="M27 9v36M9 27h36M14 14l26 26M40 14L14 40" stroke="#4d4d52" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="27" r="13" fill="#4d4d52"/><circle cx="27" cy="27" r="6" fill="#c8c8cd"/>'],
+"Arquivos":["#fff",'<path d="M9 15h14l4 5h18v22H9z" fill="#1d8cff"/><path d="M9 24h36v18H9z" fill="#5ab3ff"/>'],
+"Telefone":["linear-gradient(#6df07f,#16b93a)",'<path d="M16 14q-3 2-2 6 4 16 20 20 4 1 6-2l-1-5-6-2-3 3q-6-2-9-9l3-3-2-6z" fill="#fff"/>'],
+"Safari":["linear-gradient(#fff,#e4ecf8)",'<circle cx="27" cy="27" r="20" fill="#1d8cff"/><path d="M37 17L30 30 17 37 24 24z" fill="#fff"/><path d="M37 17L30 30 24 24z" fill="#ff3b30"/>'],
+"Mail":["linear-gradient(#5ac8fa,#1d6cf0)",'<rect x="10" y="16" width="34" height="23" rx="3" fill="#fff"/><path d="M10 18l17 12 17-12" stroke="#1d6cf0" stroke-width="2.5" fill="none"/>'],
+"Música":["#fff",'<path d="M22 38V16l18-4v22" stroke="#fa233b" stroke-width="3.5" fill="none"/><circle cx="18" cy="38" r="5" fill="#fa233b"/><circle cx="36" cy="34" r="5" fill="#fa233b"/>']};
+function ico(n){const c=G[n][1];return '<svg viewBox="0 0 54 54" width="54" height="54">'+(typeof c==="function"?c():c)+'</svg>'}
+function liveIcons(){document.querySelectorAll(".ic i").forEach(i=>i.innerHTML=ico(i.dataset.n))}
+function mk(l,el){l.forEach(a=>{const b=document.createElement("button");b.className="ic";b.innerHTML='<i data-n="'+a[0]+'" style="background:'+G[a[0]][0]+'"></i><span>'+(a[0]==="Vídeos"?"TV":a[0])+'</span>';b.onclick=()=>openApp(a[0]);el.appendChild(b)});liveIcons()}
+apps.push(["Arquivos"]);mk(apps,$("#grid"));mk(dock,$("#dock"));
+dock.forEach((_,i)=>{});
+let on=true,muted=false,vol=6,hudT,bootT;
+function clock(){const t=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});$("#clk").textContent=t;document.querySelectorAll(".c2").forEach(e=>e.textContent=t);liveIcons()}
+clock();setInterval(clock,15000);netUI();
+function show(id,disp){$(id).style.display=disp}
+let ac=null,mt=null,mi=0;
+const mel=[392,440,494,523,494,440,392,330,349,392,440,392,349,330,294,262];
+function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==="suspended")ac.resume();return ac}
+function tone(f,d,type,gain,when){if(muted||vol===0)return;const c=ctx();if(!c)return;const t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=f;const v=(gain||.3)*(vol/16);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function tick(){tone(1200,.05,"square",.12)}
+function chime(){[523,659,784,1047].forEach((f,i)=>tone(f,.5,"sine",.35,i*.14))}
+function playMusic(){stopMusic();mt=setInterval(()=>{tone(mel[mi%mel.length],.4,"triangle",.3);mi++},380);const b=$("#mb");if(b)b.textContent="Pausar"}
+function stopMusic(){clearInterval(mt);mt=null;const b=$("#mb");if(b)b.textContent="Tocar";if(cur){cur.pause();cur=null}}
+function netUI(){const o=navigator.onLine,c=navigator.connection&&navigator.connection.effectiveType;document.querySelectorAll(".net").forEach(x=>x.textContent=o?"Online":"Sem rede");const w=$("#ws");if(w)w.textContent=o?"Conectado"+(c?" ("+c+")":""):"Sem conexão";const v=$("#vs");if(v)v.textContent=Math.round(vol/16*100)+"%";const m=$("#ms");if(m)m.textContent=muted?"Ligado":"Desligado"}
+addEventListener("online",netUI);addEventListener("offline",netUI);
+function extra(n){const e=$("#extra"),p=$("#app p");p.style.display="block";e.innerHTML="";
+if(n==="Ajustes"){p.style.display="none";e.innerHTML='<div class="row"><span>Wi-Fi / rede</span><b id="ws"></b></div><div class="row"><span>Volume</span><b id="vs"></b></div><div class="row"><span>Silencioso</span><b id="ms"></b></div><button class="b2" id="ts">Testar som</button><p>O estado da rede vem do seu aparelho real. A maquete não consegue ligar, desligar nem trocar de rede Wi-Fi.</p>';$("#ts").onclick=chime;netUI()}
+else if(n==="Música"){p.style.display="none";e.innerHTML='<div class="row"><span>Melodia de exemplo</span><b>gerada no aparelho</b></div><button class="b2" id="mb">Tocar</button><p>O som é gerado pelo navegador e sai pelo alto-falante do seu aparelho, respeitando o volume e o silencioso da maquete.</p>';$("#mb").onclick=()=>mt?stopMusic():playMusic()}}
+function openApp(n){if(!on)return;tick();stopMusic();if(n==="Safari"){openBrave();return}$("#at").textContent=n;extra2(n);show("#app","flex");show("#pm","none");show("#brave","none")}
+function goHome(){if(!on)return;stopMusic();tick();show("#app","none");show("#pm","none");show("#brave","none")}
+function hud(t){const h=$("#hud");h.textContent=t;h.style.display="block";clearTimeout(hudT);hudT=setTimeout(()=>h.style.display="none",1400)}
+function bootUp(){on=false;show("#off","none");show("#boot","flex");const p=$("#bp");p.style.transition="none";p.style.width="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transition="width 2.6s ease-in-out";p.style.width="100%"}));clearTimeout(bootT);bootT=setTimeout(()=>{show("#boot","none");show("#app","none");show("#brave","none");on=true;chime()},2800)}
+function shutdown(){clearTimeout(bootT);stopMusic();on=false;show("#pm","none");show("#app","none");show("#boot","none");show("#brave","none");show("#off","block")}
+function restart(){shutdown();bootT=setTimeout(bootUp,700)}
+function side(){const booting=$("#boot").style.display==="flex";if(booting)return;if(!on){bootUp();return}show("#pm",$("#pm").style.display==="flex"?"none":"flex")}
+function syncZAudio(){
+  const value=muted?0:vol/16;
+  if(cur)cur.volume=value;
+  const v=$("#galleryVideo");if(v)v.volume=value;
+  const slider=$("#ccVolSlider");if(slider)slider.value=Math.round(vol/16*100);
+  const cv=$("#ccVolume");if(cv)cv.textContent=Math.round(vol/16*100)+"%";
+  const cs=$("#ccSilent");if(cs)cs.textContent="Modo silencioso: "+(muted?"sim":"não");
+}
+function setVol(d){if(!on)return;vol=Math.max(0,Math.min(16,vol+d));syncZAudio();hud("Volume zOS "+Math.round(vol/16*100)+"%");tick();netUI()}
+function setMuted(value){muted=!!value;syncZAudio();netUI();if(on)hud(muted?"Silencioso ligado":"Silencioso desligado")}
+$("#home-btn").onclick=$("#cHome").onclick=goHome;
+$("#pwr").onclick=$("#cPwr").onclick=side;
+$("#bOff").onclick=shutdown;$("#bRe").onclick=restart;$("#bCa").onclick=()=>show("#pm","none");
+$("#vup").onclick=()=>setVol(1);$("#vdn").onclick=()=>setVol(-1);
+$("#mute").onclick=()=>setMuted(!muted);
+addEventListener("keydown",e=>{if(e.key==="Escape"||e.key==="Home")goHome();else if(e.key==="p"||e.key==="P")side();else if(e.key==="ArrowUp"){e.preventDefault();setVol(1)}else if(e.key==="ArrowDown"){e.preventDefault();setVol(-1)}});
+function fit(){const s=Math.min(1,(innerWidth-24)/330,(innerHeight-150)/670);const f=$("#fit");f.style.transform="scale("+Math.max(s,.35)+")";f.style.height=(660*Math.max(s,.35))+"px";f.style.width=(320*Math.max(s,.35))+"px";f.style.transformOrigin="top left"}
+addEventListener("resize",fit);document.querySelector(".phone").classList.remove("is-landscape");fit();
+const WP=[["Padrão","linear-gradient(165deg,#3f8cff 0%,#7a4bd8 55%,#e2509a 100%)"],["Pôr do sol","linear-gradient(170deg,#ff9a3c,#ff3d6e 60%,#6a2cff)"],["Oceano","linear-gradient(170deg,#0fd8c8,#1a6dff 60%,#101b6b)"],["Floresta","linear-gradient(170deg,#9be15d,#0a9d6b 60%,#06303a)"],["Grafite","linear-gradient(170deg,#4a4e57,#16181d)"],["Rosé","linear-gradient(170deg,#ffd3e0,#f08fb0 60%,#8a5cf0)"]];
+function setWp(c){$("#home").style.background=c;try{localStorage.setItem("wp7",c)}catch(e){}}
+try{const s=localStorage.getItem("wp7");if(s)$("#home").style.background=s}catch(e){}
+let cur=null;const files=[];
+function esc(s){return s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
+function fsize(b){return b>1e6?(b/1e6).toFixed(1)+" MB":Math.max(1,Math.round(b/1e3))+" KB"}
+function readFile(f,cb){
+  const media=/^(audio|video)\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|wma|mp4|mov|m4v|webm)$/i.test(f.name);
+  const limit=media?100e6:15e6;
+  if(f.size>limit){hud(media?"Máx. 100 MB por áudio ou vídeo":"Máx. 15 MB por imagem ou documento");return}
+  if(media){cb(URL.createObjectURL(f));return}
+  const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)
+}
+function renderFiles(){const l=$("#fl");if(!l)return;l.innerHTML=files.length?files.map((f,i)=>'<div class="row fr" data-i="'+i+'"><span>'+(f.img?'<img class="th" src="'+f.url+'" alt="">':f.aud?'🎵 ':'📄 ')+esc(f.name)+'</span><b>'+fsize(f.size)+'</b></div>').join(""):'<div class="row"><span>Nenhum arquivo ainda</span></div>'}
+function extra2(n){
+if(n==="Ajustes"){extra("");$("#app p").style.display="none";$("#extra").innerHTML='<div class="grp"><div class="row"><span>Wi-Fi / rede</span><b id="ws"></b></div><div class="row"><span>Volume</span><b id="vs"></b></div><div class="row"><span>Silencioso</span><b id="ms"></b></div></div><div class="lb">Papel de parede</div><div class="sw">'+WP.map((w,i)=>'<button class="swb" data-i="'+i+'" style="background:'+w[1]+'" aria-label="'+w[0]+'"></button>').join("")+'</div><button class="b2" id="wpb">Escolher foto…</button><input type="file" id="wpf" accept="image/*" hidden><button class="b2 g" id="ts">Testar som</button><p>O estado da rede vem do seu aparelho. A maquete não liga nem troca o Wi-Fi.</p>';
+document.querySelectorAll(".swb").forEach(b=>b.onclick=()=>{setWp(WP[b.dataset.i][1]);tick()});
+$("#wpb").onclick=()=>$("#wpf").click();
+$("#wpf").onchange=e=>{const f=e.target.files[0];if(f)readFile(f,u=>setWp('url("'+u+'") center/cover'))};
+$("#ts").onclick=chime;netUI()}
+else if(n==="Arquivos"){extra("");$("#app p").style.display="none";$("#extra").innerHTML='<div class="grp" id="fl"></div><button class="b2" id="fi">Importar arquivo…</button><input type="file" id="ff" multiple hidden><p id="fm">Os arquivos ficam só na memória da página e somem ao recarregar. Imagens e áudios podem ser visualizados ou tocados; IPAs são apenas guardados.</p>';renderFiles();
+$("#fi").onclick=()=>$("#ff").click();
+$("#ff").onchange=e=>{[...e.target.files].forEach(f=>{const o={name:f.name,size:f.size,img:/^image\//.test(f.type),aud:/^audio\//.test(f.type)};if(o.img||o.aud)readFile(f,u=>{o.url=u;files.push(o);renderFiles()});else{files.push(o);renderFiles()}});e.target.value=""};
+$("#fl").onclick=e=>{const r=e.target.closest(".fr");if(!r)return;const f=files[r.dataset.i],m=$("#fm");
+if(f.aud){if(cur){cur.pause();cur=null;m.textContent="Reprodução parada.";return}cur=new Audio(f.url);cur.volume=muted?0:vol/16;cur.onended=()=>{cur=null};cur.play().catch(()=>{m.textContent="Não foi possível tocar este áudio."});m.textContent="Tocando: "+f.name}
+else if(/\.ipa$/i.test(f.name))m.textContent="IPA guardado, mas esta maquete não instala nem executa IPAs.";
+else m.textContent=f.img?"Imagem guardada na maquete.":"Este tipo de arquivo só pode ser guardado aqui."}}
+else extra(n)}
+
+/* ===== Navegador Brave (abas + navegação real) ===== */
+const brave={tabs:[],active:-1,shields:true};
+function bvIndex(){return brave.active}
+function openBrave(){
+  document.querySelector(".phone").classList.add("is-landscape");
+  show("#app","none");show("#pm","none");show("#off","none");show("#boot","none");
+  show("#brave","flex");
+  if(brave.tabs.length===0)bvNewTab("https://search.brave.com/");
+  else bvRender();
+}
+function closeBrave(){show("#brave","none");document.querySelector(".phone").classList.remove("is-landscape");tick()}
+function bvNewTab(url){
+  const tab={url:url||"https://search.brave.com/",title:"Nova aba",iframe:null,history:[],hIndex:-1};
+  brave.tabs.push(tab);brave.active=brave.tabs.length-1;
+  bvRender();
+  if(url)bvNavigate(url,true);
+  else bvShowStart(tab);
+}
+function bvCloseTab(i){
+  if(i<0||i>=brave.tabs.length)return;
+  brave.tabs.splice(i,1);
+  if(brave.tabs.length===0){bvNewTab("https://search.brave.com/");return}
+  if(brave.active>=brave.tabs.length)brave.active=brave.tabs.length-1;
+  bvRender();
+}
+function bvRender(){
+  const tabsEl=$("#bvTabs");tabsEl.innerHTML="";
+  brave.tabs.forEach((t,i)=>{
+    const b=document.createElement("button");b.className="bv-tab"+(i===brave.active?" active":"");
+    b.innerHTML='<span>'+(t.title||"Nova aba")+'</span><span class="x">✕</span>';
+    b.onclick=e=>{if(e.target.classList.contains("x")){e.stopPropagation();bvCloseTab(i)}else{brave.active=i;bvRender()}};
+    tabsEl.appendChild(b);
+  });
+  $("#bvCount").textContent=brave.tabs.length?String(brave.tabs.length):"";
+  const t=brave.tabs[brave.active];
+  if(!t){$("#bvUrl").value="";bvShowStart();return}
+  $("#bvUrl").value=t.url||"";
+  $("#bvBack").disabled=!(t.history.length>1&&t.hIndex>0);
+  $("#bvFwd").disabled=!(t.hIndex>=0&&t.hIndex<t.history.length-1);
+  bvRenderFrame(t);
+  bvRenderShields();
+}
+function bvRenderShields(){
+  const s=$("#bvShields");
+  if(brave.shields){s.classList.add("on");s.title="Proteção visual (não é o Brave real)"}
+  else{s.classList.remove("on");s.title="Proteção visual desativada"}
+}
+function bvShowStart(t){
+  const w=$("#bvFrameWrap");
+  w.innerHTML='<div class="bv-msg"><div style="font-size:28px">🦁</div><strong>Brave</strong><div>Digite um site ou busca na barra acima.</div><div style="opacity:.6;font-size:11px">Navegação pela ponte proxy do servidor.</div></div>';
+}
+function bvRenderFrame(t){
+  const w=$("#bvFrameWrap");
+  if(!t||!t.url||t.url==="about:start"){bvShowStart(t);return}
+  w.innerHTML="";
+  const ifr=document.createElement("iframe");
+  ifr.setAttribute("referrerpolicy","no-referrer");
+  ifr.setAttribute("allow","fullscreen");
+  // O servidor local / hospedado busca a página e remove os bloqueios de iframe.
+  // O navegador visual continua dentro da tela da maquete.
+  ifr.src="/proxy?url="+encodeURIComponent(t.url);
+  ifr.onload=()=>{
+    const tab=brave.tabs[brave.active];if(tab){tab.title=t.title;bvRenderTabsOnly()}
+  };
+  ifr.onerror=()=>{bvFallback(t)};
+  w.appendChild(ifr);
+  t.iframe=ifr;
+}
+function bvRenderTabsOnly(){
+  const tabsEl=$("#bvTabs");const btns=tabsEl.children;
+  brave.tabs.forEach((t,i)=>{if(btns[i])btns[i].firstChild.textContent=t.title||"Nova aba"});
+}
+function bvFallback(t){
+  const w=$("#bvFrameWrap");
+  w.innerHTML='<div class="bv-msg"><div style="font-size:22px">🔒</div><strong>Não foi possível carregar pelo proxy.</strong><div>Confira o endereço ou tente outro site:</div><a href="'+t.url+'" target="_blank" rel="noopener">Abrir '+t.url+' ↗</a></div>';
+}
+function bvNavigate(input,replace){
+  const t=brave.tabs[brave.active];if(!t)return;
+  let url=input.trim();
+  if(!url){bvShowStart(t);return}
+  if(!/^[a-z]+:\/\//i.test(url)&&!/^about:/i.test(url)){
+    if(/\s/.test(url)||!/\.[a-z]{2,}/i.test(url)){url="https://search.brave.com/search?q="+encodeURIComponent(url)}
+    else url="https://"+url;
+  }
+  if(!replace){t.history=t.history.slice(0,t.hIndex+1);t.history.push(url);t.hIndex=t.history.length-1}
+  else{t.history=[url];t.hIndex=0}
+  t.url=url;t.title="Carregando…";
+  bvRender();
+}
+function bvSetShields(){brave.shields=!brave.shields;bvRenderShields();hud(brave.shields?"Brave Shields: ativo":"Brave Shields: desativado")}
+
+$("#bvBack").onclick=()=>{const t=brave.tabs[brave.active];if(!t||t.hIndex<=0)return;t.hIndex--;t.url=t.history[t.hIndex];bvRender()};
+$("#bvFwd").onclick=()=>{const t=brave.tabs[brave.active];if(!t||t.hIndex>=t.history.length-1)return;t.hIndex++;t.url=t.history[t.hIndex];bvRender()};
+$("#bvReload").onclick=()=>{const t=brave.tabs[brave.active];if(!t)return;bvRender()};
+$("#bvNew").onclick=()=>{tick();bvNewTab("https://search.brave.com/")};
+$("#bvTabsBtn").onclick=()=>{const t=brave.tabs[brave.active];if(!t)return;if(brave.tabs.length>1){brave.active=(brave.active+1)%brave.tabs.length;bvRender()}else bvNewTab("https://search.brave.com/")};
+$("#bvHome").onclick=()=>{const t=brave.tabs[brave.active];if(!t)return;t.url="https://search.brave.com/";t.history=t.history.slice(0,t.hIndex+1);t.history.push(t.url);t.hIndex=t.history.length-1;bvRender()};
+$("#bvClose").onclick=()=>{closeBrave()};
+$("#bvShields").onclick=bvSetShields;
+$("#bvUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){bvNavigate(e.target.value,false);e.target.blur()}});
+$("#bvUrl").addEventListener("focus",e=>e.target.select());
+
+/* encerra navegação ao trocar de app/home */
+const _goHome=goHome;
+goHome=function(){closeBrave();_goHome()};
+
+/* ================= zOS / zPhone enhancements ================= */
+document.title="zPhone — zOS";
+const homeApps = apps.slice();
+let homePage=0, ccOpen=false, selectedFile=-1, currentTrackName="Nenhuma música selecionada";
+let mediaItems=[];
+const homePagesEl=$("#homePages");
+function renderHomePages(){
+  homePagesEl.innerHTML="";
+  const pages=[[],[]];
+  homeApps.forEach((a,i)=>pages[Math.floor(i/12)%2].push(a));
+  pages.forEach((items,p)=>{
+    const page=document.createElement("div");page.className="home-page"+(p===homePage?"":" page-hidden");page.dataset.page=p;
+    items.forEach(a=>{
+      const b=document.createElement("button");b.className="ic";b.draggable=true;
+      b.innerHTML='<i data-n="'+a[0]+'" style="background:'+G[a[0]][0]+'"></i><span>'+(a[0]==="Vídeos"?"TV":a[0])+'</span>';
+      b.onclick=()=>{if(!b.dataset.moved)openApp(a[0]);b.dataset.moved=""};
+      let holdTimer=null,held=false;
+      b.addEventListener("touchstart",()=>{held=false;holdTimer=setTimeout(()=>{held=true;b.dataset.moved="1";const idx=homeApps.findIndex(x=>x[0]===a[0]);if(idx>=0){const item=homeApps.splice(idx,1)[0];if(homePage===0)homeApps.push(item);else homeApps.unshift(item);setHomePage(homePage===0?1:0);hud("App movido para a outra página")}},520)},{passive:true});
+      b.addEventListener("touchend",()=>clearTimeout(holdTimer),{passive:true});
+      b.addEventListener("touchmove",()=>clearTimeout(holdTimer),{passive:true});
+      b.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",a[0]);b.classList.add("dragging")});
+      b.addEventListener("dragend",()=>b.classList.remove("dragging"));
+      b.addEventListener("dragover",e=>e.preventDefault());
+      b.addEventListener("drop",e=>{e.preventDefault();const from=e.dataTransfer.getData("text/plain");const i=homeApps.findIndex(x=>x[0]===from),j=homeApps.findIndex(x=>x[0]===a[0]);if(i>=0&&j>=0&&i!==j){const v=homeApps.splice(i,1)[0];homeApps.splice(j,0,v);renderHomePages()}});
+      page.appendChild(b);
+    });
+    homePagesEl.appendChild(page);
+  });
+  liveIcons();
+  $("#pageDots").textContent=homePage===0?"● ○":"○ ●";
+}
+renderHomePages();
+function setHomePage(n){homePage=Math.max(0,Math.min(1,n));renderHomePages()}
+let swipeStart=null;
+$("#home").addEventListener("touchstart",e=>{const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY}});
+$("#home").addEventListener("touchend",e=>{
+  if(!swipeStart)return;const t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;
+  if(swipeStart.y<70&&dy>35&&Math.abs(dx)<70){openControlCenter();swipeStart=null;return}
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){setHomePage(homePage+(dx<0?1:-1))}
+  swipeStart=null;
+},{passive:true});
+$("#home").addEventListener("mousedown",e=>{if(e.clientY<80)swipeStart={x:e.clientX,y:e.clientY}});
+$("#home").addEventListener("mouseup",e=>{if(swipeStart&&e.clientY-swipeStart.y>35)openControlCenter();swipeStart=null});
+function openControlCenter(){
+  if(!on)return;
+  ccOpen=true;show("#cc","flex");
+  const c=navigator.connection;
+  $("#ccClock").textContent=$("#clk").textContent;
+  $("#ccRotationState").textContent=zRotationEnabled?"Ativada":"Bloqueada";
+  $("#ccRotation").classList.toggle("active",zRotationEnabled);
+  $("#ccWifi").textContent=navigator.onLine?"Conectado":"Sem conexão";
+  $("#ccNetDetail").textContent="Wi-Fi: estado não informado pelo navegador";
+  $("#ccNetwork").textContent=navigator.onLine?"Online":"Offline";
+  $("#ccNetworkType").textContent=c?(c.effectiveType||"Rede ativa"):"Rede do aparelho";
+  $("#ccVolume").textContent=Math.round(vol/16*100)+"%";syncZAudio();
+  $("#ccSilent").textContent="Modo silencioso: "+(muted?"sim":"não");
+  $("#ccTrack").textContent=currentTrackName;
+}
+$("#ccClose").onclick=()=>{ccOpen=false;show("#cc","none")};
+$("#ccVolSlider").oninput=e=>{vol=Math.round(Number(e.target.value)/100*16);syncZAudio();netUI()};
+$("#ccPlay").onclick=()=>{if(cur){if(cur.paused)cur.play();else cur.pause();$("#ccPlay").textContent=cur.paused?"▶":"Ⅱ"}else{openApp("Música");}};
+function closeMediaPlayer(){const v=$("#galleryVideo");v.pause();v.removeAttribute("src");v.load();show("#mediaPlayer","none");applyZOrientation();}
+$("#playerClose").onclick=closeMediaPlayer;
+function addToFiles(f){
+  if(files.some(x=>x.name===f.name&&x.size===f.size))return;
+  const audioExt=/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|wma)$/i.test(f.name);
+  const o={name:f.name,size:f.size,img:/^image\//.test(f.type),aud:/^audio\//.test(f.type)||audioExt,video:/^video\//.test(f.type),file:f,url:null};
+  if(o.img||o.aud||o.video)readFile(f,u=>{o.url=u;files.push(o);renderFiles();});
+  else{files.push(o);renderFiles();}
+}
+function addToGallery(f){
+  if(!/^image\//.test(f.type)&&!/^video\//.test(f.type)){hud("Escolha uma foto ou vídeo");return}
+  if(mediaItems.some(x=>x.name===f.name&&x.size===f.size))return;
+  readFile(f,u=>mediaItems.push({name:f.name,size:f.size,type:f.type,url:u,file:f}));
+}
+function shareFile(f){
+  if(!f)return;
+  if(f.file&&navigator.canShare&&navigator.canShare({files:[f.file]})&&navigator.share){
+    navigator.share({files:[f.file],title:f.name}).catch(()=>{});
+  }else if(f.url){
+    const a=document.createElement("a");a.href=f.url;a.download=f.name;a.click();
+    hud("Arquivo preparado para salvar");
+  }else hud("Este arquivo não está disponível para exportação nesta sessão");
+}
+function renderGallery(){
+  const box=$("#galleryGrid");if(!box)return;
+  box.innerHTML=mediaItems.length?mediaItems.map((m,i)=>'<button class="media-thumb" data-i="'+i+'">'+(m.type.startsWith("video/")?'<video muted playsinline src="'+m.url+'"></video><span>▶ Vídeo</span>':'<img src="'+m.url+'" alt="">')+'</button>').join(""):'<div class="row">Nenhuma foto ou vídeo ainda</div>';
+}
+function renderFiles(){
+  const l=$("#fl");if(!l)return;
+  l.innerHTML=files.length?files.map((f,i)=>'<div class="row fr '+(i===selectedFile?'selected':'')+'" data-i="'+i+'"><span>'+(f.img?'🖼️ ':f.video?'🎬 ':f.aud?'🎵 ':'📄 ')+esc(f.name)+'</span><b>'+fsize(f.size)+'</b></div>').join(""):'<div class="row"><span>Nenhum arquivo ainda</span></div>';
+}
+function extra2(n){
+  const e=$("#extra"),p=$("#app p");p.style.display="none";e.innerHTML="";
+  if(n==="Câmera"){
+    e.innerHTML='<div class="camera-box"><video id="cameraPreview" autoplay muted playsinline></video></div><div class="camera-controls"><button id="cameraStart">Abrir câmera</button><button id="cameraShot" disabled>● Tirar foto</button><button id="cameraFlip" disabled>↻ Trocar câmera</button></div><p class="lb" id="cameraHint">Autorize o acesso à câmera. As fotos serão salvas na Galeria do zOS.</p>';
+    let stream=null,front=false;
+    const preview=$("#cameraPreview"),shot=$("#cameraShot"),flip=$("#cameraFlip"),hint=$("#cameraHint");
+    async function startCamera(){
+      try{
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("A câmera exige HTTPS ou localhost e suporte do navegador.");
+        if(stream)stream.getTracks().forEach(t=>t.stop());
+        stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:front?"user":"environment"}});
+        preview.srcObject=stream;shot.disabled=false;flip.disabled=false;hint.textContent="Câmera ligada. Toque em Tirar foto para salvar na Galeria.";
+      }catch(err){hint.textContent="Não foi possível abrir a câmera: "+(err.message||"verifique a permissão do navegador.")+" "}
+    }
+    $("#cameraStart").onclick=startCamera;
+    flip.onclick=()=>{front=!front;startCamera()};
+    shot.onclick=()=>{
+      if(!stream||!preview.videoWidth){hint.textContent="Aguarde a imagem da câmera aparecer.";return}
+      const canvas=document.createElement("canvas");canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;
+      canvas.getContext("2d").drawImage(preview,0,0,canvas.width,canvas.height);
+      canvas.toBlob(blob=>{
+        if(!blob){hint.textContent="Não foi possível criar a foto.";return}
+        const name="zOS_"+new Date().toISOString().replace(/[:.]/g,"-")+".jpg";
+        const file=new File([blob],name,{type:"image/jpeg"}),url=URL.createObjectURL(blob);
+        mediaItems.push({name,size:blob.size,type:"image/jpeg",url,file});
+        files.push({name,size:blob.size,img:true,aud:false,video:false,file,url});
+        hint.textContent="Foto salva na Galeria do zOS! Abra Fotos para visualizar.";hud("Foto salva na Galeria");
+      },"image/jpeg",.92);
+    };
+    window.stopZOSCamera=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}preview.srcObject=null};
+  }else if(n==="Fotos"||n==="Vídeos"){
+    const onlyVideo=n==="Vídeos";
+    e.innerHTML='<div class="media-actions"><button class="b2" id="mediaImport">Adicionar mídia</button><button class="b2 g" id="mediaToFiles">Enviar para Arquivos</button></div><input id="mediaPicker" type="file" accept="'+(onlyVideo?'video/*':'image/*,video/*')+'" multiple hidden><div class="lb">Biblioteca zOS • fotos e vídeos</div><div class="media-grid" id="galleryGrid"></div><p id="mediaHint" class="lb">Toque em uma miniatura para abrir. Os itens desta sessão ficam na memória da página.</p>';
+    renderGallery();
+    $("#mediaImport").onclick=()=>$("#mediaPicker").click();
+    $("#mediaPicker").onchange=ev=>{[...ev.target.files].forEach(f=>addToGallery(f));ev.target.value="";setTimeout(renderGallery,250)};
+    $("#mediaToFiles").onclick=()=>{mediaItems.forEach(m=>{if(!files.some(f=>f.name===m.name&&f.size===m.size))files.push({name:m.name,size:m.size,img:m.type.startsWith("image/"),video:m.type.startsWith("video/"),file:m.file,url:m.url})});hud("Mídia enviada para Arquivos");};
+    $("#galleryGrid").onclick=ev=>{const b=ev.target.closest("[data-i]");if(!b)return;const m=mediaItems[Number(b.dataset.i)];if(m.type.startsWith("video/")){const v=$("#galleryVideo");v.src=m.url;show("#mediaPlayer","flex");applyZOrientation();v.play().catch(()=>{});}else{$("#mediaHint").textContent="Foto selecionada: "+m.name;}};
+  }else if(n==="Arquivos"){
+    e.innerHTML='<div class="grp" id="fl"></div><div class="file-actions"><button class="b2" id="fi">Importar</button><button class="b2 g" id="fileToGallery">Enviar à Galeria</button></div><button class="b2 g" id="fileShare">Compartilhar / Salvar em Arquivos</button><input type="file" id="ff" multiple hidden><p id="fm" class="lb">Selecione um item para compartilhar, salvar ou enviar à Galeria. No iPhone, “Salvar em Arquivos” aparece na folha de compartilhamento quando disponível.</p>';
+    renderFiles();
+    $("#fi").onclick=()=>$("#ff").click();
+    $("#ff").onchange=ev=>{[...ev.target.files].forEach(addToFiles);ev.target.value="";setTimeout(renderFiles,250)};
+    $("#fl").onclick=ev=>{const r=ev.target.closest(".fr");if(!r)return;selectedFile=Number(r.dataset.i);renderFiles();const f=files[selectedFile];$("#fm").textContent=f.name+" • "+fsize(f.size)};
+    $("#fileShare").onclick=()=>shareFile(files[selectedFile]);
+    $("#fileToGallery").onclick=()=>{const f=files[selectedFile];if(!f||(!f.img&&!f.video)){hud("Selecione uma foto ou vídeo");return}if(!mediaItems.some(m=>m.name===f.name&&m.size===f.size))mediaItems.push({name:f.name,size:f.size,type:f.video?"video/*":"image/*",url:f.url,file:f.file});hud("Enviado para a Galeria");};
+  }else if(n==="Música"){
+    const tracks=files.filter(f=>f.aud);
+    e.innerHTML='<div class="grp"><div class="row"><span>Faixa atual</span><b id="musicName">'+esc(currentTrackName)+'</b></div><div class="row"><span>Arquivos de áudio</span><b>'+tracks.length+'</b></div></div><button class="b2" id="musicPick">Adicionar música</button><input type="file" id="musicInput" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" multiple hidden><button class="b2 g" id="musicPlay">'+(cur&&!cur.paused?'Pausar':'Tocar')+'</button><p class="lb">Adicione arquivos de áudio aqui ou importe pelo app Arquivos. Formatos aceitos dependem do navegador (como MP3, M4A, WAV e OGG). A faixa atual também aparece na Central de Controle.</p><div id="trackList"></div>';
+    $("#musicPick").onclick=()=>$("#musicInput").click();
+    $("#musicInput").onchange=ev=>{[...ev.target.files].forEach(addToFiles);if(ev.target.files[0]){currentTrackName=ev.target.files[0].name;playSelectedAudio(ev.target.files[0],currentTrackName)}ev.target.value="";};
+    $("#musicPlay").onclick=()=>{if(cur){if(cur.paused)cur.play();else cur.pause();$("#musicPlay").textContent=cur.paused?"Tocar":"Pausar"}else if(tracks[0])playSelectedAudio(tracks[0].file,tracks[0].name);else playMusic()};
+    $("#trackList").innerHTML=tracks.map((f,i)=>'<div class="row" data-track="'+i+'">♫ '+esc(f.name)+'</div>').join("");
+    $("#trackList").onclick=ev=>{const r=ev.target.closest("[data-track]");if(r){const f=tracks[Number(r.dataset.track)];playSelectedAudio(f.file,f.name)}};
+  }else if(n==="Ajustes"){
+    const galleryPhotos=mediaItems.filter(m=>m.type.startsWith("image/"));
+    e.innerHTML='<div class="grp"><div class="row"><span>Conexão</span><b>'+(navigator.onLine?'Online':'Offline')+'</b></div><div class="row"><span>Wi-Fi</span><b>Informação limitada pelo navegador</b></div><div class="row"><span>Volume zOS</span><b id="settingsVolValue">'+Math.round(vol/16*100)+'%</b></div></div><div class="volume-control">🔉 <input id="settingsVol" type="range" min="0" max="100" value="'+Math.round(vol/16*100)+'" aria-label="Volume do zOS"> 🔊</div><button class="b2 g" id="settingsMute">'+(muted?'Ativar som':'Silenciar')+'</button><div class="lb">Papel de parede</div><div class="sw">'+WP.map((w,i)=>'<button class="swb" data-i="'+i+'" style="background:'+w[1]+'"></button>').join("")+'</div><button class="b2" id="wallFromGallery">Escolher foto da Galeria</button><div id="wallGallery" class="media-grid" style="margin-top:10px"></div><p class="lb" id="wallHint">'+(galleryPhotos.length?'Toque em uma foto para usar como papel de parede.':'Adicione uma foto primeiro no app Fotos; ela aparecerá aqui.')+'</p><p class="lb">O navegador não permite ler o nome da rede Wi-Fi nem ligar/desligar o Wi-Fi diretamente.</p>';
+    const sv=$("#settingsVol"),sm=$("#settingsMute");
+    if(sv)sv.oninput=()=>{vol=Math.round(Number(sv.value)/100*16);syncZAudio();const out=$("#settingsVolValue");if(out)out.textContent=Math.round(vol/16*100)+"%";netUI()};
+    if(sm)sm.onclick=()=>{setMuted(!muted);sm.textContent=muted?"Ativar som":"Silenciar"};
+    document.querySelectorAll(".swb").forEach(b=>b.onclick=()=>setWp(WP[b.dataset.i][1]));
+    $("#wallFromGallery").onclick=()=>{
+      const box=$("#wallGallery");
+      const photos=mediaItems.filter(m=>m.type.startsWith("image/"));
+      box.innerHTML=photos.length?photos.map((m,i)=>'<button class="media-thumb" data-wall="'+i+'"><img src="'+m.url+'" alt=""></button>').join(""):'<div class="row">Nenhuma foto na Galeria. Abra Fotos e adicione uma imagem.</div>';
+      $("#wallHint").textContent=photos.length?"Escolha uma foto abaixo.":"Importe uma foto no app Fotos e volte aqui.";
+    };
+    $("#wallGallery").onclick=ev=>{
+      const b=ev.target.closest("[data-wall]");if(!b)return;
+      const photo=mediaItems.filter(m=>m.type.startsWith("image/"))[Number(b.dataset.wall)];
+      if(!photo)return;
+      setWp('url("'+photo.url+'") center / cover no-repeat');
+      $("#wallHint").textContent="Papel de parede atualizado: "+photo.name;
+      hud("Papel de parede atualizado");
+    };
+  }else{
+    e.innerHTML='<div class="row"><span>zOS</span><b>'+esc(n)+'</b></div><p class="lb">Aplicativo demonstrativo do zPhone.</p>';
+  }
+}
+function playSelectedAudio(file,name){
+  if(cur){cur.pause();cur=null}
+  const url=URL.createObjectURL(file);cur=new Audio(url);cur.volume=muted?0:vol/16;currentTrackName=name;
+  $("#ccTrack").textContent=name;$("#ccArtist").textContent="Reproduzindo no zOS";
+  cur.onended=()=>{cur=null};cur.play().then(()=>hud("Tocando: "+name)).catch(()=>hud("Toque em Tocar para iniciar"));
+}
+let zRotationEnabled=false;
+function zLandscapeContext(){
+  return $("#brave").style.display==="flex" || $("#mediaPlayer").style.display==="flex";
+}
+function applyZOrientation(){
+  const phone=document.querySelector(".phone");
+  const landscape=zRotationEnabled && zLandscapeContext();
+  phone.classList.toggle("is-landscape",landscape);
+  fit();
+  const b=$("#ccRotation");
+  if(b){b.classList.toggle("active",zRotationEnabled);$("#ccRotationState").textContent=zRotationEnabled?"Ativada":"Bloqueada";}
+}
+$("#ccRotation").onclick=()=>{zRotationEnabled=!zRotationEnabled;applyZOrientation();};
+function openApp(n){
+  if(!on)return;if(window.stopZOSCamera)window.stopZOSCamera();tick();if(cur&&n!=="Música"){} 
+  if(n==="Safari"){openBrave();return}
+  document.querySelector(".phone").classList.remove("is-landscape");
+  $("#at").textContent=n;extra2(n);show("#app","flex");show("#pm","none");show("#brave","none");show("#cc","none");show("#mediaPlayer","none");
+  if(n==="Safari"||n==="Vídeos")$("#brave").classList.add("landscape-browser");else $("#brave").classList.remove("landscape-browser");
+}
+const oldGoHome=goHome;
+goHome=function(){if(window.stopZOSCamera)window.stopZOSCamera();show("#cc","none");show("#mediaPlayer","none");closeMediaPlayerSafe();applyZOrientation();oldGoHome()};
+function closeMediaPlayerSafe(){const v=$("#galleryVideo");if(v){v.pause();v.removeAttribute("src");v.load()}}
+function closeBrave(){show("#brave","none");$("#brave").classList.remove("landscape-browser");applyZOrientation();tick()}
+const zOpenBraveOriginal=openBrave;
+openBrave=function(){
+  show("#app","none");show("#pm","none");show("#off","none");show("#boot","none");
+  show("#brave","flex");
+  if(brave.tabs.length===0)bvNewTab("https://search.brave.com/");else bvRender();
+  applyZOrientation();
+};
+$("#bvClose").onclick=closeBrave;
+$("#bvHome").onclick=()=>{const t=brave.tabs[brave.active];if(!t)return;t.url="https://search.brave.com/";t.history=t.history.slice(0,t.hIndex+1);t.history.push(t.url);t.hIndex=t.history.length-1;bvRender()};
+function fit(){
+  const landscape=document.querySelector(".phone").classList.contains("is-landscape");
+  const s=landscape?Math.min(1,(innerWidth-24)/660,(innerHeight-80)/320):Math.min(1,(innerWidth-24)/330,(innerHeight-150)/670);
+  const f=$("#fit"),z=Math.max(s,.35);f.style.transform="scale("+z+")";f.style.height=(landscape?320:660)*z+"px";f.style.width=(landscape?660:320)*z+"px";f.style.transformOrigin="top left";
+}
+addEventListener("resize",fit);document.querySelector(".phone").classList.remove("is-landscape");fit();
+
+</script>
+</body>
+</html>

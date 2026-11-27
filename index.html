@@ -10,9 +10,9 @@
 :root[data-theme="dark"]{--bg:#12151a;--fg:#eceff3;--mut:#98a2b3;--card:#1d222a;--line:#2d3440}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px 12px 18px;overflow-x:hidden}
-#fit{width:320px;height:660px;transform-origin:top center}
-#wrap{display:flex;justify-content:center;width:100%}
+body{margin:0;width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;touch-action:pan-x pan-y}
+#fit{width:320px;height:660px;transform-origin:top left;flex:none}
+#wrap{display:flex;justify-content:center;align-items:center;width:100%;min-height:0;flex:none}
 .phone{position:relative;width:320px;height:660px;border-radius:52px;background:linear-gradient(145deg,#ffffff,#f3f3f6 50%,#ffffff);box-shadow:inset 0 0 0 3px #dfe0e5,inset 0 0 0 5px #ffffff,0 24px 50px rgba(0,0,0,.35)}
 .sb{position:absolute;background:linear-gradient(90deg,#d5d7dd,#f5f5f8);border-radius:2px;cursor:pointer;border:0;padding:0}
 .sb:focus-visible,.hb:focus-visible,.ic:focus-visible,.ctl button:focus-visible,.pm button:focus-visible{outline:3px solid #3b9dff;outline-offset:2px}
@@ -151,9 +151,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Se
 #brave.landscape-browser .bv-frame-wrap{min-height:0}
 @media(prefers-reduced-motion:reduce){.home-page,#home .grid{transition:none!important}}
 
+.brand{margin:0;padding:0;color:var(--fg);font-size:20px;line-height:24px;font-weight:700;letter-spacing:.2px;flex:none}
 </style>
 </head>
 <body>
+<h1 class="brand">zPhone 1</h1>
 <div id="wrap"><div id="fit">
 <div class="phone">
   <button class="sb" id="mute" aria-label="Alternar silencioso"></button>
@@ -228,11 +230,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Se
 </div>
 </div></div>
 
-<div class="ctl">
-  <button id="cHome">Botão Home</button>
-  <button id="cPwr">Botão lateral</button>
-</div>
-<p class="note"><strong>Maquete visual.</strong> Esta página imita a aparência do iPhone 7 e abre sites reais no navegador Brave embutido. Abra o arquivo no Brave verdadeiro para que o Brave Shields bloqueie anúncios. Atalhos: Esc = Home, P = botão lateral, ↑ ↓ = volume.</p>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -476,15 +473,16 @@ function renderHomePages(){
 renderHomePages();
 function setHomePage(n){homePage=Math.max(0,Math.min(1,n));renderHomePages()}
 let swipeStart=null;
-$("#home").addEventListener("touchstart",e=>{const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY}});
+$("#home").addEventListener("touchstart",e=>{const t=e.touches[0],r=$("#home").getBoundingClientRect();swipeStart={x:t.clientX,y:t.clientY,top:r.top,height:r.height}} ,{passive:true});
 $("#home").addEventListener("touchend",e=>{
   if(!swipeStart)return;const t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;
-  if(swipeStart.y<70&&dy>35&&Math.abs(dx)<70){openControlCenter();swipeStart=null;return}
+  const startedAtTop=swipeStart.y<=swipeStart.top+swipeStart.height*.18;
+  if(startedAtTop&&dy>28&&Math.abs(dx)<90){openControlCenter();swipeStart=null;return}
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){setHomePage(homePage+(dx<0?1:-1))}
   swipeStart=null;
 },{passive:true});
-$("#home").addEventListener("mousedown",e=>{if(e.clientY<80)swipeStart={x:e.clientX,y:e.clientY}});
-$("#home").addEventListener("mouseup",e=>{if(swipeStart&&e.clientY-swipeStart.y>35)openControlCenter();swipeStart=null});
+$("#home").addEventListener("mousedown",e=>{const r=$("#home").getBoundingClientRect();if(e.clientY<=r.top+r.height*.18)swipeStart={x:e.clientX,y:e.clientY,top:r.top,height:r.height}});
+$("#home").addEventListener("mouseup",e=>{if(swipeStart&&e.clientY-swipeStart.y>28&&swipeStart.y<=swipeStart.top+swipeStart.height*.18&&Math.abs(e.clientX-swipeStart.x)<90)openControlCenter();swipeStart=null});
 function openControlCenter(){
   if(!on)return;
   ccOpen=true;show("#cc","flex");
@@ -654,7 +652,7 @@ $("#bvClose").onclick=closeBrave;
 $("#bvHome").onclick=()=>{const t=brave.tabs[brave.active];if(!t)return;t.url="https://search.brave.com/";t.history=t.history.slice(0,t.hIndex+1);t.history.push(t.url);t.hIndex=t.history.length-1;bvRender()};
 function fit(){
   const landscape=document.querySelector(".phone").classList.contains("is-landscape");
-  const s=landscape?Math.min(1,(innerWidth-24)/660,(innerHeight-80)/320):Math.min(1,(innerWidth-24)/330,(innerHeight-150)/670);
+  const s=landscape?Math.min(1,(innerWidth-24)/660,(innerHeight-70)/320):Math.min(1,(innerWidth-24)/330,(innerHeight-70)/670);
   const f=$("#fit"),z=Math.max(s,.35);f.style.transform="scale("+z+")";f.style.height=(landscape?320:660)*z+"px";f.style.width=(landscape?660:320)*z+"px";f.style.transformOrigin="top left";
 }
 addEventListener("resize",fit);document.querySelector(".phone").classList.remove("is-landscape");fit();

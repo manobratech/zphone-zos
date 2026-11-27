@@ -651,11 +651,26 @@ openBrave=function(){
 $("#bvClose").onclick=closeBrave;
 $("#bvHome").onclick=()=>{const t=brave.tabs[brave.active];if(!t)return;t.url="https://search.brave.com/";t.history=t.history.slice(0,t.hIndex+1);t.history.push(t.url);t.hIndex=t.history.length-1;bvRender()};
 function fit(){
-  const landscape=document.querySelector(".phone").classList.contains("is-landscape");
-  const s=landscape?Math.min(1,(innerWidth-24)/660,(innerHeight-90)/320):Math.min(1,(innerWidth-24)/330,(innerHeight-105)/670);
-  const f=$("#fit"),z=Math.max(s,.35);f.style.transform="scale("+z+")";f.style.height=(landscape?320:660)*z+"px";f.style.width=(landscape?660:320)*z+"px";f.style.transformOrigin="top left";
+  const phone=document.querySelector(".phone");
+  const landscape=phone.classList.contains("is-landscape");
+  const vw=window.visualViewport?window.visualViewport.width:innerWidth;
+  const vh=window.visualViewport?window.visualViewport.height:innerHeight;
+  const baseW=landscape?660:320, baseH=landscape?320:660;
+  const reserveW=landscape?24:32, reserveH=landscape?110:110;
+  const z=Math.max(.35,Math.min(1,(vw-reserveW)/(baseW+(landscape?0:8)),(vh-reserveH)/(baseH+24)));
+  const f=$("#fit"),wrap=$("#wrap");
+  f.style.transform="none";
+  f.style.zoom=String(z);
+  f.style.width=baseW+"px";
+  f.style.height=baseH+"px";
+  wrap.style.width=(baseW*z)+"px";
+  wrap.style.height=(baseH*z)+"px";
+  wrap.style.flex="none";
 }
-addEventListener("resize",fit);document.querySelector(".phone").classList.remove("is-landscape");fit();
+addEventListener("resize",fit);
+if(window.visualViewport)visualViewport.addEventListener("resize",fit);
+document.querySelector(".phone").classList.remove("is-landscape");
+fit();
 
 </script>
 </body>
